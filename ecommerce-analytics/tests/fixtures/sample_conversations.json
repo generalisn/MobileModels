@@ -1,0 +1,88 @@
+[
+  {
+    "external_id": "conv-20240101-001",
+    "shop_id": "shop-001",
+    "agent_id": "agent-A01",
+    "agent_name": "小美",
+    "customer_id": "cust-8831",
+    "customer_name": "张先生",
+    "platform": "淘宝",
+    "channel": "chat",
+    "started_at": "2024-01-15T10:00:00",
+    "ended_at": "2024-01-15T10:18:00",
+    "messages": [
+      {"role": "customer", "content": "你好，我想问一下小米14 Pro和iPhone 15 Pro哪个拍照更好？", "sent_at": "2024-01-15T10:00:00"},
+      {"role": "agent", "content": "您好！感谢您的咨询，这两款都是目前旗舰机型，拍照各有优势呢。小米14 Pro搭载徕卡光学镜头，在夜景和人像方面非常出色；iPhone 15 Pro则在视频拍摄和色彩还原上更具优势。请问您平时更多拍什么场景呢？", "sent_at": "2024-01-15T10:00:45"},
+      {"role": "customer", "content": "主要拍风景和美食，预算大概在五六千左右", "sent_at": "2024-01-15T10:01:30"},
+      {"role": "agent", "content": "好的！预算5000-6000的话，小米14 Pro 512GB版本是4999元，活动价还有满5000减300的优惠券可以领取哦～风景和美食拍摄的话，徕卡的色彩调教真的很有优势，而且支持超大光圈，夜晚美食馆拍出来效果特别棒！", "sent_at": "2024-01-15T10:02:15"},
+      {"role": "customer", "content": "听起来不错！有货吗？能今天发货吗？", "sent_at": "2024-01-15T10:03:00"},
+      {"role": "agent", "content": "有的有的！黑色和白色现货充足，今天下单15点前付款可以当日发货，明后天就能收到了！另外现在购买还赠送官方钢化膜和手机壳一套，价值128元哦~", "sent_at": "2024-01-15T10:03:30"},
+      {"role": "customer", "content": "好的我再考虑一下，谢谢", "sent_at": "2024-01-15T10:05:00"},
+      {"role": "agent", "content": "好的，您慢慢考虑！如果有任何问题随时联系我。活动明天结束，优惠券记得领哦！祝您购物愉快~", "sent_at": "2024-01-15T10:05:20"}
+    ]
+  },
+  {
+    "external_id": "conv-20240101-002",
+    "shop_id": "shop-001",
+    "agent_id": "agent-A02",
+    "agent_name": "小强",
+    "customer_id": "cust-5512",
+    "customer_name": "李女士",
+    "platform": "京东",
+    "channel": "chat",
+    "started_at": "2024-01-15T14:00:00",
+    "ended_at": "2024-01-15T14:25:00",
+    "messages": [
+      {"role": "customer", "content": "我买的手机屏幕有问题，有一条亮线！", "sent_at": "2024-01-15T14:00:00"},
+      {"role": "agent", "content": "您好，请问亮线是一直都有的吗？方便发个视频给我看看吗？", "sent_at": "2024-01-15T14:05:30"},
+      {"role": "customer", "content": "刚用两天就出现了，发给你看", "sent_at": "2024-01-15T14:06:00"},
+      {"role": "agent", "content": "看了视频了，确实是屏幕问题。七天内是可以申请退换货的，我现在帮您提交申请。不过这个处理时间可能要3-5个工作日，这个我们也没办法的。", "sent_at": "2024-01-15T14:08:00"},
+      {"role": "customer", "content": "要这么久？太麻烦了，我急着用", "sent_at": "2024-01-15T14:09:00"},
+      {"role": "agent", "content": "随便，规定就是这样的，爱换不换。", "sent_at": "2024-01-15T14:12:00"},
+      {"role": "customer", "content": "你这什么态度？我要投诉！", "sent_at": "2024-01-15T14:13:00"},
+      {"role": "agent", "content": "投诉就投诉，反正我说的都是实情。", "sent_at": "2024-01-15T14:15:00"}
+    ]
+  },
+  {
+    "external_id": "conv-20240101-003",
+    "shop_id": "shop-002",
+    "agent_id": "agent-B01",
+    "agent_name": "小花",
+    "customer_id": "cust-9923",
+    "customer_name": "王同学",
+    "platform": "拼多多",
+    "channel": "chat",
+    "started_at": "2024-01-15T16:00:00",
+    "ended_at": "2024-01-15T16:20:00",
+    "messages": [
+      {"role": "customer", "content": "请问Redmi Note 13 Pro+和OPPO Reno11哪个值得买？学生党，预算2500以内", "sent_at": "2024-01-15T16:00:00"},
+      {"role": "agent", "content": "您好！感谢您的咨询～作为学生党，这两款都是高性价比机型！\n\nRedmi Note 13 Pro+优势：\n✅ 1亿像素主摄，拍照超给力\n✅ 67W快充，半小时充满\n✅ 现货价2299元，预算内留余量\n\nOPPO Reno11优势：\n✅ 设计更时尚，颜值高\n✅ 拍人像更美\n✅ 2599元稍微超一点预算\n\n如果注重性价比和拍景/拍物，推荐Redmi；如果更看重颜值和自拍，推荐Reno11。您更倾向哪方面呢？", "sent_at": "2024-01-15T16:00:40"},
+      {"role": "customer", "content": "我比较喜欢拍vlog，也经常追剧，哪个屏幕好", "sent_at": "2024-01-15T16:02:00"},
+      {"role": "agent", "content": "追剧和拍vlog的话，Redmi Note 13 Pro+的2712x1220分辨率OLED屏幕非常棒，最高120Hz刷新率，看剧超流畅！而且拍vlog有4K录制支持。非常适合您！而且学生购机可以申请分期，3期免息哦～", "sent_at": "2024-01-15T16:02:50"},
+      {"role": "customer", "content": "好的！那就买这个了，怎么下单", "sent_at": "2024-01-15T16:04:00"},
+      {"role": "agent", "content": "太棒了！点击商品页面直接加购就可以啦～选择您喜欢的颜色，有黑色、白色和紫色可选。下单后我们会优先安排发货，预计明天就能到哦！有任何问题随时找我，感谢您的支持～祝您购物愉快！", "sent_at": "2024-01-15T16:04:30"}
+    ]
+  },
+  {
+    "external_id": "conv-20240101-004",
+    "shop_id": "shop-001",
+    "agent_id": "agent-A01",
+    "agent_name": "小美",
+    "customer_id": "cust-1234",
+    "customer_name": "陈先生",
+    "platform": "淘宝",
+    "channel": "chat",
+    "started_at": "2024-01-16T09:00:00",
+    "ended_at": "2024-01-16T09:10:00",
+    "messages": [
+      {"role": "customer", "content": "华为Mate60 Pro现在有货吗？多少钱？", "sent_at": "2024-01-16T09:00:00"},
+      {"role": "agent", "content": "您好！Mate60 Pro目前有现货，512GB黑色/白色版本售价6999元，1TB版本售价7999元。请问您需要哪个版本呢？", "sent_at": "2024-01-16T09:00:30"},
+      {"role": "customer", "content": "512GB的，可以分期吗？另外和苹果15 Pro比，信号哪个好", "sent_at": "2024-01-16T09:01:30"},
+      {"role": "agent", "content": "当然可以分期！支持花呗、白条等，最长24期，而且我们现在有活动，12期免息哦！\n\n信号方面，Mate60 Pro搭载了麒麟9000S芯片，支持卫星通话，在偏远地区也能保持信号；iPhone 15 Pro信号在城市里很稳定，但不支持卫星通话。如果您经常去山区或信号差的地方，Mate60 Pro更有优势！", "sent_at": "2024-01-16T09:02:00"},
+      {"role": "customer", "content": "好的，我想入手512GB黑色，能开发票吗？公司报销", "sent_at": "2024-01-16T09:03:30"},
+      {"role": "agent", "content": "完全没问题！可以开增值税普通发票，下单备注公司名称和税号就好。已为您预留一台512GB黑色，今天下单可以明天送达！需要我直接给您发购买链接吗？感谢您的信任，期待为您服务！", "sent_at": "2024-01-16T09:04:00"},
+      {"role": "customer", "content": "好的发链接吧，我马上下单", "sent_at": "2024-01-16T09:05:00"},
+      {"role": "agent", "content": "链接已发送～请确认商品信息后下单，备注公司名称即可开票。祝您使用愉快！有任何问题随时联系我哦！", "sent_at": "2024-01-16T09:05:30"}
+    ]
+  }
+]
