@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电商客服智能分析平台</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+           background: #f0f2f5; color: #1a1a1a; }
+
+    /* ── 顶栏 ── */
+    .topbar { background: #1677ff; color: #fff; padding: 14px 24px;
+              display: flex; align-items: center; justify-content: space-between; }
+    .topbar h1 { font-size: 18px; font-weight: 600; }
+    .topbar .sub { font-size: 12px; opacity: .75; }
+
+    /* ── 导航 ── */
+    .nav { display: flex; gap: 0; background: #fff; border-bottom: 1px solid #e8e8e8; }
+    .nav button { padding: 12px 20px; border: none; background: none; cursor: pointer;
+                  font-size: 14px; color: #555; border-bottom: 3px solid transparent; }
+    .nav button.active { color: #1677ff; border-bottom-color: #1677ff; font-weight: 600; }
+    .nav button:hover { color: #1677ff; }
+
+    /* ── 内容区 ── */
+    .page { display: none; padding: 24px; max-width: 1400px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* ── KPI 卡片 ── */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: #fff; border-radius: 8px; padding: 20px 24px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .kpi .label { font-size: 13px; color: #888; margin-bottom: 8px; }
+    .kpi .value { font-size: 32px; font-weight: 700; color: #1677ff; }
+    .kpi .value.warn { color: #fa8c16; }
+    .kpi .value.danger { color: #f5222d; }
+    .kpi .value.success { color: #52c41a; }
+
+    /* ── 卡片容器 ── */
+    .card { background: #fff; border-radius: 8px; padding: 20px 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 20px; }
+    .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: #333; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    /* ── 表格 ── */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #fafafa; padding: 10px 12px; text-align: left;
+         font-weight: 600; color: #555; border-bottom: 1px solid #f0f0f0; }
+    td { padding: 10px 12px; border-bottom: 1px solid #f7f7f7; color: #333; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fbff; }
+
+    /* ── 徽标 ── */
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px;
+             font-size: 11px; font-weight: 600; }
+    .badge.A { background: #f6ffed; color: #52c41a; }
+    .badge.B { background: #e6f4ff; color: #1677ff; }
+    .badge.C { background: #fff7e6; color: #fa8c16; }
+    .badge.D { background: #fff1f0; color: #f5222d; }
+    .badge.high { background: #fff1f0; color: #f5222d; }
+    .badge.medium { background: #fff7e6; color: #fa8c16; }
+    .badge.low { background: #f6ffed; color: #52c41a; }
+
+    /* ── 按钮 ── */
+    .btn { padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer;
+           font-size: 13px; font-weight: 500; }
+    .btn-primary { background: #1677ff; color: #fff; }
+    .btn-primary:hover { background: #0958d9; }
+    .btn-default { background: #fff; color: #333; border: 1px solid #d9d9d9; }
+    .btn-default:hover { border-color: #1677ff; color: #1677ff; }
+    .btn-danger { background: #fff1f0; color: #f5222d; border: 1px solid #ffccc7; }
+
+    /* ── 表单 ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-item { display: flex; flex-direction: column; gap: 6px; }
+    .form-item label { font-size: 13px; color: #555; font-weight: 500; }
+    .form-item input, .form-item select, .form-item textarea {
+      border: 1px solid #d9d9d9; border-radius: 6px; padding: 8px 10px;
+      font-size: 13px; outline: none; }
+    .form-item input:focus, .form-item select:focus, .form-item textarea:focus {
+      border-color: #1677ff; box-shadow: 0 0 0 2px rgba(22,119,255,.1); }
+    .form-item textarea { min-height: 120px; resize: vertical; font-family: monospace; }
+    .form-actions { margin-top: 16px; display: flex; gap: 10px; }
+
+    /* ── 加载 ── */
+    .loading { text-align: center; color: #888; padding: 40px 0; font-size: 14px; }
+
+    /* ── 进度条 ── */
+    .score-bar { display: flex; align-items: center; gap: 8px; }
+    .bar-bg { flex: 1; height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+
+    /* ── 通知 ── */
+    #toast { position: fixed; top: 20px; right: 20px; z-index: 9999;
+             background: #333; color: #fff; padding: 12px 20px; border-radius: 8px;
+             font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>电商客服智能分析平台</h1>
+  <span class="sub">商机挖掘 · 质检分析 · 运营看板</span>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="showPage('dashboard')">运营看板</button>
+  <button onclick="showPage('conversations')">会话管理</button>
+  <button onclick="showPage('opportunities')">商机挖掘</button>
+  <button onclick="showPage('quality')">质检分析</button>
+  <button onclick="showPage('alerts')">告警中心</button>
+  <button onclick="showPage('import')">数据导入</button>
+</div>
+
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════ 运营看板 ═══════════════════════════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="kpi-row" id="kpi-row">
+    <div class="kpi"><div class="label">会话总数</div><div class="value" id="kpi-total">-</div></div>
+    <div class="kpi"><div class="label">平均质检分</div><div class="value" id="kpi-avg-score">-</div></div>
+    <div class="kpi"><div class="label">高优先级商机</div><div class="value warn" id="kpi-opp">-</div></div>
+    <div class="kpi"><div class="label">未处理告警</div><div class="value danger" id="kpi-alerts">-</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <h3>近 7 日会话趋势</h3>
+      <canvas id="chart-trend" height="180"></canvas>
+    </div>
+    <div class="card">
+      <h3>质检等级分布</h3>
+      <canvas id="chart-grade" height="180"></canvas>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <h3>商机类型 TOP 5</h3>
+      <canvas id="chart-opp-type" height="180"></canvas>
+    </div>
+    <div class="card">
+      <h3>客服绩效排行榜</h3>
+      <table id="tbl-leaderboard">
+        <thead><tr><th>排名</th><th>客服</th><th>平均分</th><th>会话数</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ 会话管理 ═══════════════════════════════ -->
+<div id="page-conversations" class="page">
+  <div class="card">
+    <h3>会话列表
+      <button class="btn btn-primary" style="float:right;margin-top:-4px"
+              onclick="loadConversations()">刷新</button>
+    </h3>
+    <table id="tbl-conversations">
+      <thead><tr><th>会话 ID</th><th>坐席</th><th>渠道</th><th>状态</th><th>开始时间</th><th>操作</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ 商机挖掘 ═══════════════════════════════ -->
+<div id="page-opportunities" class="page">
+  <div class="card">
+    <h3>商机列表
+      <span style="float:right;display:flex;gap:8px">
+        <select id="opp-filter-priority" onchange="loadOpportunities()"
+                style="border:1px solid #d9d9d9;border-radius:6px;padding:6px 10px;font-size:13px">
+          <option value="">全部优先级</option>
+          <option value="high">高</option>
+          <option value="medium">中</option>
+          <option value="low">低</option>
+        </select>
+        <select id="opp-filter-type" onchange="loadOpportunities()"
+                style="border:1px solid #d9d9d9;border-radius:6px;padding:6px 10px;font-size:13px">
+          <option value="">全部类型</option>
+          <option value="purchase_intent">购买意向</option>
+          <option value="upsell">向上销售</option>
+          <option value="cross_sell">交叉销售</option>
+          <option value="churn_risk">流失风险</option>
+          <option value="reactivation">沉睡激活</option>
+          <option value="referral">转介绍</option>
+        </select>
+      </span>
+    </h3>
+    <table id="tbl-opportunities">
+      <thead><tr><th>会话 ID</th><th>商机类型</th><th>优先级</th><th>置信度</th><th>命中信号</th><th>产品线索</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ 质检分析 ═══════════════════════════════ -->
+<div id="page-quality" class="page">
+  <div class="card">
+    <h3>质检结果
+      <select id="quality-filter-grade" onchange="loadQuality()"
+              style="float:right;border:1px solid #d9d9d9;border-radius:6px;padding:6px 10px;font-size:13px">
+        <option value="">全部等级</option>
+        <option value="A">A 优秀</option>
+        <option value="B">B 良好</option>
+        <option value="C">C 待改进</option>
+        <option value="D">D 不合格</option>
+      </select>
+    </h3>
+    <table id="tbl-quality">
+      <thead><tr><th>会话 ID</th><th>综合得分</th><th>等级</th><th>首响(s)</th><th>消息数</th><th>违规</th><th>亮点</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ 告警中心 ═══════════════════════════════ -->
+<div id="page-alerts" class="page">
+  <div class="two-col">
+    <div class="card">
+      <h3>告警规则
+        <button class="btn btn-primary" style="float:right;margin-top:-4px"
+                onclick="showRuleForm()">+ 新建规则</button>
+      </h3>
+      <div id="rule-form" style="display:none;margin-bottom:16px;padding:16px;background:#fafafa;border-radius:6px">
+        <div class="form-grid">
+          <div class="form-item">
+            <label>规则名称</label>
+            <input id="rule-name" placeholder="如：质检分过低告警" />
+          </div>
+          <div class="form-item">
+            <label>规则类型</label>
+            <select id="rule-type">
+              <option value="quality_score_below">质检分低于阈值</option>
+              <option value="high_opportunity">高价值商机</option>
+              <option value="churn_risk">流失风险</option>
+            </select>
+          </div>
+          <div class="form-item">
+            <label>阈值</label>
+            <input id="rule-threshold" type="number" placeholder="如：60" />
+          </div>
+          <div class="form-item">
+            <label>条件描述</label>
+            <input id="rule-condition" placeholder="如：质检分 < 60" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="saveRule()">保存</button>
+          <button class="btn btn-default" onclick="hideRuleForm()">取消</button>
+        </div>
+      </div>
+      <table id="tbl-rules">
+        <thead><tr><th>名称</th><th>类型</th><th>阈值</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>告警事件
+        <button class="btn btn-default" style="float:right;margin-top:-4px"
+                onclick="evaluateAlerts()">重新评估</button>
+      </h3>
+      <table id="tbl-events">
+        <thead><tr><th>严重性</th><th>描述</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ 数据导入 ═══════════════════════════════ -->
+<div id="page-import" class="page">
+  <div class="card">
+    <h3>导入会话数据（JSON 格式）</h3>
+    <p style="font-size:13px;color:#888;margin-bottom:16px">
+      支持单条或数组格式。导入后可点击「批量分析」自动执行商机挖掘和质检评分。
+    </p>
+    <div class="form-item" style="margin-bottom:16px">
+      <label>JSON 数据</label>
+      <textarea id="import-json" placeholder='[
+  {
+    "session_id": "S001",
+    "agent_id": "A001",
+    "agent_name": "小红",
+    "customer_id": "C001",
+    "channel": "chat",
+    "started_at": "2024-06-01T10:00:00",
+    "ended_at": "2024-06-01T10:15:00",
+    "status": "closed",
+    "tags": ["咨询", "手机"],
+    "messages": [
+      {"role": "customer", "content": "你好，我想买一款旗舰手机，预算8000以内，有推荐吗？", "sent_at": "2024-06-01T10:00:00"},
+      {"role": "agent", "content": "您好，欢迎咨询！我来为您推荐几款热门旗舰机型。", "sent_at": "2024-06-01T10:00:10", "response_time_s": 10},
+      {"role": "customer", "content": "华为和小米哪款更好？", "sent_at": "2024-06-01T10:01:00"},
+      {"role": "agent", "content": "非常理解您的需求，两款都是很好的选择。华为Mate60 Pro摄影更强，小米14 Ultra游戏性能更好。您更看重哪方面？", "sent_at": "2024-06-01T10:01:20", "response_time_s": 20},
+      {"role": "customer", "content": "我想要配件也一起买，有套餐吗？", "sent_at": "2024-06-01T10:02:00"},
+      {"role": "agent", "content": "已经为您整理了套餐方案，手机+耳机+充电器套餐可以优惠200元。感谢您的咨询，祝您购物愉快！", "sent_at": "2024-06-01T10:02:30", "response_time_s": 30}
+    ]
+  }
+]'></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="importData()">导入数据</button>
+      <button class="btn btn-default" onclick="batchAnalyze()">批量分析</button>
+      <span id="import-status" style="font-size:13px;color:#888;margin-left:8px"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>字段说明</h3>
+    <table>
+      <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>session_id</td><td>string</td><td>会话唯一标识</td></tr>
+        <tr><td>agent_id / agent_name</td><td>string</td><td>坐席 ID / 姓名</td></tr>
+        <tr><td>customer_id</td><td>string</td><td>客户 ID</td></tr>
+        <tr><td>channel</td><td>string</td><td>渠道：chat / phone / email</td></tr>
+        <tr><td>started_at / ended_at</td><td>ISO 8601</td><td>会话开始/结束时间</td></tr>
+        <tr><td>messages[].role</td><td>agent/customer</td><td>消息角色</td></tr>
+        <tr><td>messages[].response_time_s</td><td>number</td><td>客服响应时长（秒），可选</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const API = '';
+let charts = {};
+
+// ── 页面切换 ──────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'conversations') loadConversations();
+  if (name === 'opportunities') loadOpportunities();
+  if (name === 'quality') loadQuality();
+  if (name === 'alerts') { loadRules(); loadEvents(); }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type === 'error' ? '#f5222d' : type === 'success' ? '#52c41a' : '#333';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── API helpers ───────────────────────────────────────────────────────────────
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+// ── 看板 ──────────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const d = await api('/reports/dashboard');
+    document.getElementById('kpi-total').textContent = d.total_conversations;
+    document.getElementById('kpi-avg-score').textContent = d.avg_quality_score;
+    document.getElementById('kpi-opp').textContent = d.high_opportunity_count;
+    document.getElementById('kpi-alerts').textContent = d.active_alerts;
+
+    // 趋势折线图
+    const trendDates = d.daily_trend.map(x => x.date);
+    const trendCounts = d.daily_trend.map(x => x.count);
+    renderChart('chart-trend', 'line', trendDates, trendCounts, '会话数', '#1677ff');
+
+    // 等级分布饼图
+    const grades = Object.keys(d.quality_distribution);
+    const gradeCounts = grades.map(g => d.quality_distribution[g]);
+    const gradeColors = { A: '#52c41a', B: '#1677ff', C: '#fa8c16', D: '#f5222d' };
+    renderPie('chart-grade', grades, gradeCounts, grades.map(g => gradeColors[g] || '#ccc'));
+
+    // 商机类型柱状图
+    const oppLabels = d.top_opportunity_types.map(x => typeLabel(x.type));
+    const oppCounts = d.top_opportunity_types.map(x => x.count);
+    renderChart('chart-opp-type', 'bar', oppLabels, oppCounts, '商机数', '#fa8c16');
+
+    // 排行榜
+    const tbody = document.querySelector('#tbl-leaderboard tbody');
+    tbody.innerHTML = d.agent_leaderboard.map((a, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${a.agent_name || a.agent_id}</td>
+        <td>${a.avg_score}</td>
+        <td>${a.conv_count}</td>
+      </tr>`).join('') || '<tr><td colspan="4" style="color:#aaa;text-align:center">暂无数据</td></tr>';
+  } catch (e) { toast('加载看板失败: ' + e.message, 'error'); }
+}
+
+function renderChart(id, type, labels, data, label, color) {
+  const ctx = document.getElementById(id).getContext('2d');
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(ctx, {
+    type,
+    data: {
+      labels,
+      datasets: [{
+        label,
+        data,
+        backgroundColor: type === 'bar' ? color + '99' : color,
+        borderColor: color,
+        borderWidth: type === 'line' ? 2 : 0,
+        tension: 0.4,
+        fill: type === 'line',
+      }],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: type !== 'pie' ? { y: { beginAtZero: true } } : {},
+    },
+  });
+}
+
+function renderPie(id, labels, data, colors) {
+  const ctx = document.getElementById(id).getContext('2d');
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors }] },
+    options: { responsive: true, plugins: { legend: { position: 'right' } } },
+  });
+}
+
+// ── 会话管理 ──────────────────────────────────────────────────────────────────
+async function loadConversations() {
+  try {
+    const d = await api('/conversations?limit=50');
+    const tbody = document.querySelector('#tbl-conversations tbody');
+    tbody.innerHTML = d.data.map(c => `
+      <tr>
+        <td><code style="font-size:11px">${c.id.slice(0,8)}…</code></td>
+        <td>${c.agent_name || c.agent_id || '-'}</td>
+        <td>${c.channel}</td>
+        <td>${c.status}</td>
+        <td>${c.started_at?.slice(0,16) || '-'}</td>
+        <td>
+          <button class="btn btn-default" style="padding:4px 10px;font-size:12px"
+                  onclick="analyzeConv('${c.id}')">分析</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="6" style="color:#aaa;text-align:center">暂无数据，请先导入会话</td></tr>';
+  } catch (e) { toast('加载失败: ' + e.message, 'error'); }
+}
+
+async function analyzeConv(id) {
+  try {
+    await api(`/analysis/opportunities/${id}`, { method: 'POST' });
+    await api(`/analysis/quality/${id}`, { method: 'POST' });
+    toast('分析完成！', 'success');
+  } catch (e) { toast('分析失败: ' + e.message, 'error'); }
+}
+
+// ── 商机挖掘 ──────────────────────────────────────────────────────────────────
+async function loadOpportunities() {
+  const priority = document.getElementById('opp-filter-priority').value;
+  const type = document.getElementById('opp-filter-type').value;
+  let url = '/analysis/opportunities?limit=50';
+  if (priority) url += '&priority=' + priority;
+  if (type) url += '&opportunity_type=' + type;
+  try {
+    const d = await api(url);
+    const tbody = document.querySelector('#tbl-opportunities tbody');
+    tbody.innerHTML = d.data.map(o => `
+      <tr>
+        <td><code style="font-size:11px">${o.conversation_id.slice(0,8)}…</code></td>
+        <td>${typeLabel(o.opportunity_type)}</td>
+        <td><span class="badge ${o.priority}">${priorityLabel(o.priority)}</span></td>
+        <td>
+          <div class="score-bar">
+            <div class="bar-bg"><div class="bar-fill" style="width:${o.confidence*100}%;background:${o.priority==='high'?'#f5222d':o.priority==='medium'?'#fa8c16':'#52c41a'}"></div></div>
+            <span style="font-size:12px;width:36px;text-align:right">${(o.confidence*100).toFixed(0)}%</span>
+          </div>
+        </td>
+        <td style="font-size:12px">${o.signals.slice(0,3).join('、') || '-'}</td>
+        <td style="font-size:12px">${o.product_hints.join('、') || '-'}</td>
+      </tr>`).join('') || '<tr><td colspan="6" style="color:#aaa;text-align:center">暂无商机数据，请先分析会话</td></tr>';
+  } catch (e) { toast('加载失败: ' + e.message, 'error'); }
+}
+
+// ── 质检分析 ──────────────────────────────────────────────────────────────────
+async function loadQuality() {
+  const grade = document.getElementById('quality-filter-grade').value;
+  let url = '/analysis/quality?limit=50';
+  if (grade) url += '&grade=' + grade;
+  try {
+    const d = await api(url);
+    const tbody = document.querySelector('#tbl-quality tbody');
+    tbody.innerHTML = d.data.map(q => `
+      <tr>
+        <td><code style="font-size:11px">${q.conversation_id.slice(0,8)}…</code></td>
+        <td>
+          <div class="score-bar">
+            <div class="bar-bg"><div class="bar-fill" style="width:${q.total_score}%;background:${q.total_score>=90?'#52c41a':q.total_score>=75?'#1677ff':q.total_score>=60?'#fa8c16':'#f5222d'}"></div></div>
+            <span style="font-size:12px;width:36px;text-align:right">${q.total_score}</span>
+          </div>
+        </td>
+        <td><span class="badge ${q.grade}">${q.grade}</span></td>
+        <td>${q.first_response_s?.toFixed(0) ?? '-'}s</td>
+        <td>${q.message_count}</td>
+        <td style="font-size:12px;color:#f5222d">${q.violations.slice(0,2).join('；') || '-'}</td>
+        <td style="font-size:12px;color:#52c41a">${q.highlights.slice(0,2).join('；') || '-'}</td>
+      </tr>`).join('') || '<tr><td colspan="7" style="color:#aaa;text-align:center">暂无质检数据，请先分析会话</td></tr>';
+  } catch (e) { toast('加载失败: ' + e.message, 'error'); }
+}
+
+// ── 告警管理 ──────────────────────────────────────────────────────────────────
+function showRuleForm() { document.getElementById('rule-form').style.display = 'block'; }
+function hideRuleForm() { document.getElementById('rule-form').style.display = 'none'; }
+
+async function saveRule() {
+  const body = {
+    name: document.getElementById('rule-name').value,
+    rule_type: document.getElementById('rule-type').value,
+    condition: document.getElementById('rule-condition').value,
+    threshold: parseFloat(document.getElementById('rule-threshold').value) || null,
+  };
+  try {
+    await api('/alerts/rules', { method: 'POST', body: JSON.stringify(body) });
+    toast('规则已创建', 'success');
+    hideRuleForm();
+    loadRules();
+  } catch (e) { toast('创建失败: ' + e.message, 'error'); }
+}
+
+async function loadRules() {
+  try {
+    const rules = await api('/alerts/rules');
+    const tbody = document.querySelector('#tbl-rules tbody');
+    tbody.innerHTML = rules.map(r => `
+      <tr>
+        <td>${r.name}</td>
+        <td style="font-size:12px">${ruleTypeLabel(r.rule_type)}</td>
+        <td>${r.threshold ?? '-'}</td>
+        <td><span class="badge ${r.enabled ? 'A' : 'D'}">${r.enabled ? '启用' : '停用'}</span></td>
+        <td>
+          <button class="btn btn-default" style="padding:3px 8px;font-size:12px"
+                  onclick="toggleRule('${r.id}', ${!r.enabled})">
+            ${r.enabled ? '停用' : '启用'}</button>
+          <button class="btn btn-danger" style="padding:3px 8px;font-size:12px;margin-left:4px"
+                  onclick="deleteRule('${r.id}')">删除</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="5" style="color:#aaa;text-align:center">暂无告警规则</td></tr>';
+  } catch (e) { toast('加载失败', 'error'); }
+}
+
+async function toggleRule(id, enabled) {
+  try {
+    await api(`/alerts/rules/${id}?enabled=${enabled}`, { method: 'PATCH' });
+    loadRules();
+  } catch (e) { toast('操作失败', 'error'); }
+}
+
+async function deleteRule(id) {
+  if (!confirm('确认删除该规则？')) return;
+  try {
+    await api(`/alerts/rules/${id}`, { method: 'DELETE' });
+    toast('已删除', 'success');
+    loadRules();
+  } catch (e) { toast('删除失败', 'error'); }
+}
+
+async function loadEvents() {
+  try {
+    const events = await api('/alerts/events?limit=30');
+    const severityMap = { critical: '#f5222d', warning: '#fa8c16', info: '#1677ff' };
+    const tbody = document.querySelector('#tbl-events tbody');
+    tbody.innerHTML = events.map(e => `
+      <tr>
+        <td><span class="badge" style="background:${severityMap[e.severity]}22;color:${severityMap[e.severity]}">${e.severity}</span></td>
+        <td style="font-size:13px">${e.description}</td>
+        <td style="font-size:12px;color:#888">${e.fired_at?.slice(0,16) || ''}</td>
+        <td>
+          ${!e.resolved ? `<button class="btn btn-default" style="padding:3px 8px;font-size:12px"
+                onclick="resolveEvent('${e.id}')">处理</button>` : '<span style="color:#52c41a;font-size:12px">已处理</span>'}
+        </td>
+      </tr>`).join('') || '<tr><td colspan="4" style="color:#aaa;text-align:center">暂无告警事件</td></tr>';
+  } catch (e) { toast('加载失败', 'error'); }
+}
+
+async function evaluateAlerts() {
+  try {
+    const r = await api('/alerts/events/evaluate', { method: 'POST' });
+    toast(`评估完成，触发 ${r.events_fired} 条告警`, 'success');
+    loadEvents();
+  } catch (e) { toast('评估失败', 'error'); }
+}
+
+async function resolveEvent(id) {
+  try {
+    await api(`/alerts/events/${id}/resolve`, { method: 'POST' });
+    toast('已标记处理', 'success');
+    loadEvents();
+  } catch (e) { toast('操作失败', 'error'); }
+}
+
+// ── 数据导入 ──────────────────────────────────────────────────────────────────
+async function importData() {
+  const raw = document.getElementById('import-json').value.trim();
+  if (!raw) { toast('请输入 JSON 数据', 'error'); return; }
+  try {
+    let data = JSON.parse(raw);
+    if (!Array.isArray(data)) data = [data];
+    const status = document.getElementById('import-status');
+    status.textContent = '导入中…';
+    const r = await api('/conversations/batch', { method: 'POST', body: JSON.stringify(data) });
+    status.textContent = `✓ 成功导入 ${r.imported} 条会话`;
+    toast(`导入成功：${r.imported} 条`, 'success');
+  } catch (e) {
+    toast('导入失败: ' + e.message, 'error');
+    document.getElementById('import-status').textContent = '';
+  }
+}
+
+async function batchAnalyze() {
+  try {
+    const status = document.getElementById('import-status');
+    status.textContent = '分析中，请稍候…';
+    const r = await api('/analysis/batch', { method: 'POST' });
+    status.textContent = `✓ 已分析 ${r.processed} 条，发现 ${r.opportunities_found} 个商机，${r.quality_issues} 个质检问题`;
+    toast('批量分析完成', 'success');
+  } catch (e) { toast('分析失败: ' + e.message, 'error'); }
+}
+
+// ── 标签转换 ──────────────────────────────────────────────────────────────────
+function typeLabel(t) {
+  return { purchase_intent:'购买意向', upsell:'向上销售', cross_sell:'交叉销售',
+           churn_risk:'流失风险', reactivation:'沉睡激活', referral:'转介绍' }[t] || t;
+}
+function priorityLabel(p) {
+  return { high:'高', medium:'中', low:'低' }[p] || p;
+}
+function ruleTypeLabel(t) {
+  return { quality_score_below:'质检分低于阈值', high_opportunity:'高价值商机',
+           churn_risk:'流失风险' }[t] || t;
+}
+
+// 初始化看板
+loadDashboard();
+</script>
+</body>
+</html>
